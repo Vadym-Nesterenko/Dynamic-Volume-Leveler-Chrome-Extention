@@ -1,0 +1,8 @@
+{
+  "name": "Dynamic Volume Leveler",
+  "description": "Manifest V3 Chrome Extension for real-time Web Audio volume leveling, dialogue boost, peak compression, and smooth noise gating.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
