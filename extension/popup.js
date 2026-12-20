@@ -142,7 +142,7 @@ function formatBoostDb(boost) {
 
 function formatCeilingDb(ceiling) {
   const compAmount = Math.max(0, Math.min(1, (100 - ceiling) / 55));
-  const thresholdDb = -6 - compAmount * 30;
+  const thresholdDb = -4 - compAmount * 34;
   return `${Math.round(thresholdDb)} dB`;
 }
 

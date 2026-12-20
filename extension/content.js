@@ -57,26 +57,37 @@
 
   /**
    * Maps dual-range slider values to Web Audio DSP parameters.
-   * - boost (0..55)    -> makeup gain 0 dB to +18 dB
-   * - ceiling (100..45) -> threshold -6 dB to -36 dB, ratio 2:1 to 16:1
+   * - boost (0..55)     -> quiet boost 0 dB to +18 dB
+   * - ceiling (100..45) -> threshold -4 dB to -38 dB, ratio 1.5:1 to 20:1
+   *
+   * Important Chromium quirk: Blink's DynamicsCompressorNode automatically applies
+   * an internal non-disableable makeup gain (~0.6 * |threshold| * (1 - 1/ratio) dB)
+   * which cancels out peak suppression as threshold is lowered. Subtracting that
+   * exact hidden gain inside makeupGainNode restores true, audible ceiling control
+   * while keeping quiet dialogue boost independent.
    */
   function computeAudioParams(settings) {
-    const makeupDb = (settings.boost / 55) * 18;
-    const makeupGain = Math.pow(10, makeupDb / 20);
+    const boostDb = (settings.boost / 55) * 18;
 
     const compAmount = Math.max(0, Math.min(1, (100 - settings.ceiling) / 55));
-    const threshold = -6 - compAmount * 30;
-    const ratio = 2 + compAmount * 14;
-    const knee = 18 - compAmount * 10;
+    const threshold = -4 - compAmount * 34;
+    const ratio = 1.5 + compAmount * 18.5;
+    const knee = 10 - compAmount * 8;
+
+    // Neutralize Chromium's hidden DynamicsCompressorNode postGain (~60% of 0 dBFS reduction).
+    const chromeAutoMakeupDb = 0.6 * Math.abs(threshold) * (1 - 1 / ratio);
+    const netMakeupDb = boostDb - chromeAutoMakeupDb;
+    const makeupGain = Math.pow(10, netMakeupDb / 20);
 
     return {
-      makeupDb,
+      boostDb,
+      netMakeupDb,
       makeupGain,
       threshold,
       ratio,
       knee,
-      attack: 0.004,
-      release: 0.18,
+      attack: 0.002,
+      release: 0.16,
     };
   }
 
